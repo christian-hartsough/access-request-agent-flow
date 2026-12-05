@@ -1,0 +1,34 @@
+# Power Platform / solution artifacts
+*.zip
+*.msapp
+*.cab
+*.aapkg
+*.unpacked.bak/
+
+# Local pac / auth
+.pac/
+**/connectionstring*.txt
+**/appsettings*.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs and temp
+*.log
+tmp/
+temp/
+.cache/
+
+# Secrets and local notes (never commit)
+.env
+.env.*
+!.env.example
+secrets/
+*.pfx
+*.key
+*credentials*
+*secret*
