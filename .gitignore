@@ -8,7 +8,9 @@
 # Local pac / auth
 .pac/
 **/connectionstring*.txt
-**/appsettings*.local.json
+spn.json
+AzureAuth.json
+*AzureAuth*.json
 
 # OS / editor
 .DS_Store
@@ -23,12 +25,17 @@ tmp/
 temp/
 .cache/
 
-# Secrets and local notes (never commit)
+# Secrets and local config (never commit)
 .env
 .env.*
-!.env.example
 secrets/
 *.pfx
+*.p12
+*.pem
 *.key
 *credentials*
 *secret*
+*token*.json
+local.settings.json
+appsettings.json
+appsettings.*.json
