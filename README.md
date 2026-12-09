@@ -1,22 +1,46 @@
-# Finance Dashboard Access Agent
+# Finance Access Agent
 
-A Copilot Studio agent that performs real work: collects a finance-dashboard access request, triggers a Power Automate approval, **simulates** granting access on approval, posts a summary to Teams, and replies to the user with the outcome.
+Copilot Studio agent plus Power Automate flow for finance access requests.
 
-This repository is a **portfolio / reproducibility** package for an agent + actions demo that runs on a free Microsoft developer environment. It does **not** promise live entitlement provisioning — the “grant” is a simulated side effect (SharePoint/Dataverse row and/or Teams summary).
+This repository is a **portfolio / reproducibility** package: a user asks the agent for finance-dashboard access; the agent triggers a Power Automate approval; on approve the flow **simulates** a grant (SharePoint or Dataverse row — not live entitlement provisioning), posts a Teams summary, and the agent replies with the outcome.
 
-## What it demonstrates
-- Copilot Studio topic → Power Automate action
-- Approval with approve / reject branching
-- Side effect (**simulated** access grant + Teams channel summary)
-- Measurable workflow outcome returned to the user
-- Free-environment reproducibility (M365 Developer Program + Power Apps Developer Plan / trial)
+There is **no live tenant** in this package yet. Import and run require your own Microsoft developer environment (see below).
 
-## Demo video
-> **TODO:** Replace with the published recording URL after you film the walkthrough.
+**Repository:** [christian-hartsough/finance-access-agent](https://github.com/christian-hartsough/finance-access-agent)  
+*(If that URL 404s, the rename may still be pending; current GitHub name may still be `finance-access-agent-_Copilot_Power-Automate`.)*
 
-`VIDEO_URL_PLACEHOLDER` — unlisted YouTube, Microsoft Stream, Loom, or similar.
+## What it does
+
+| Step | Who | What |
+| --- | --- | --- |
+| 1 | User | Asks the agent for finance dashboard access |
+| 2 | Copilot Studio agent | Collects request details and calls the cloud flow |
+| 3 | Power Automate | Starts an approval (approve / reject) |
+| 4a | Flow (approve) | **Simulates** grant (SharePoint list or Dataverse row), posts Teams summary, returns outcome |
+| 4b | Flow (reject) | Posts Teams summary with rejection, returns outcome |
+| 5 | Agent | Replies to the user with the workflow result |
+
+Access grant is **simulated**. This demo does not provision real Entra / SharePoint / app entitlements.
+
+## Architecture (no live UI)
+
+```mermaid
+flowchart LR
+  U[User] --> A[Copilot Studio agent]
+  A -->|trigger action| F[Power Automate flow]
+  F --> AP{Approval}
+  AP -->|Approve| G[Simulate grant<br/>SharePoint / Dataverse]
+  AP -->|Reject| T[Teams channel post]
+  G --> T
+  T --> R[Outcome to agent]
+  R --> A
+  A --> U
+```
+
+Suggested trigger phrases: `I need access to the finance dashboard`, `Request finance dashboard access`.
 
 ## Naming conventions
+
 | Artifact | Name |
 | --- | --- |
 | Agent | `Finance Dashboard Access Agent` |
@@ -25,17 +49,49 @@ This repository is a **portfolio / reproducibility** package for an agent + acti
 | Teams team | `Portfolio Demos` |
 | Teams channel | `Finance Access Requests` |
 
-Suggested trigger phrases (for the agent topic): `I need access to the finance dashboard`, `Request finance dashboard access`.
-
 ## Prerequisites
+
 1. Microsoft 365 Developer Program tenant (or equivalent sandbox).
 2. Power Apps Developer Plan or Power Platform trial with a **developer environment** (Dataverse + Copilot Studio + Power Automate).
 3. Teams team / channel: `Portfolio Demos` / `Finance Access Requests`.
 4. Power Platform CLI (`pac`) for pack / unpack ([install](https://learn.microsoft.com/power-platform/developer/cli/introduction)).
 5. Permissions to create approvals, post to the Teams channel, and (optional) write to SharePoint or Dataverse for the simulated grant.
 
-## Environment-specific values (placeholders — reconfigure after import)
-Do **not** commit real secrets. After import, rebind connections and fill these in your environment:
+## How to import and run
+
+Until a real solution export is committed under [`solution/`](./solution/), that folder is notes-only. You build once in a developer environment, export, unpack here, then pack/import elsewhere.
+
+### A. First build (no zip in repo yet)
+
+1. Create / confirm a developer environment.
+2. Build flow `Request Finance Dashboard Access` (approval → simulate grant → Teams post → return outcome).
+3. Build agent `Finance Dashboard Access Agent`; call the flow from a topic.
+4. End-to-end test: **approve** path and **reject** path.
+5. Add components to unmanaged solution `FinanceDashboardAccessAgent`, use **Add required objects**, export unmanaged.
+6. Unpack into `./solution` (prefer YAML / `modernflows` — see [`scripts/pac-notes.md`](./scripts/pac-notes.md)), review the diff, commit.
+
+Full import gotchas: [`docs/export-import.md`](./docs/export-import.md).
+
+### B. Pack / import from this repo (after a real unpack)
+
+**Only pack after** a real export has been unpacked into `./solution` (manifest present: `Other/Solution.xml` and/or `solutions/*/solution.yml`). Packing the current notes-only placeholder **is expected to fail**.
+
+```bash
+# Manifest / placeholder check (safe anytime)
+bash ./scripts/check-solution-manifest.sh
+
+# After a real unpack only:
+pac solution pack --folder ./solution --zipfile ./FinanceDashboardAccessAgent-packed.zip
+```
+
+Then:
+
+1. **Solutions → Import** the packed zip into the target developer environment.
+2. Rebind Approvals, Teams, and SharePoint/Dataverse connections.
+3. Rewire Teams / Copilot channels if missing; set approver UPN and simulated-grant target.
+4. Smoke: agent phrase → approve **and** reject → Teams summary → agent reply.
+
+### Environment placeholders (do not commit secrets)
 
 | Placeholder | Purpose | Example shape (not real values) |
 | --- | --- | --- |
@@ -43,71 +99,34 @@ Do **not** commit real secrets. After import, rebind connections and fill these 
 | `APPROVER_UPN_PLACEHOLDER` | Approval assignee | `you@yourtenant.onmicrosoft.com` |
 | `TEAMS_TEAM_PLACEHOLDER` | Team display name | `Portfolio Demos` |
 | `TEAMS_CHANNEL_PLACEHOLDER` | Channel display name | `Finance Access Requests` |
-| `ACCESS_LOG_TARGET_PLACEHOLDER` | SharePoint list **or** Dataverse table for simulated grant | List `FinanceDashboardAccessLog` / table logical name TBD |
-| `CONNECTION_APPROVALS_PLACEHOLDER` | Approvals connection reference | Rebind in maker portal after import |
-| `CONNECTION_TEAMS_PLACEHOLDER` | Teams connection reference | Rebind in maker portal after import |
-| `CONNECTION_DATA_PLACEHOLDER` | SharePoint or Dataverse connection | Rebind in maker portal after import |
+| `ACCESS_LOG_TARGET_PLACEHOLDER` | SharePoint list **or** Dataverse table for simulated grant | List `FinanceDashboardAccessLog` |
+| `CONNECTION_*_PLACEHOLDER` | Connection references | Rebind in maker portal after import |
 
-## Solution layout
-Unpacked solution source lives under [`solution/`](./solution/). Until the live solution is exported, that folder holds a thin placeholder README only — durable notes are in [`docs/export-import.md`](./docs/export-import.md) and [`scripts/pac-notes.md`](./scripts/pac-notes.md).
+## Solution layout and CLI notes
 
-### Source format (modern cloud flows)
-Default `pac solution unpack` writes **legacy XML** (`Other\Solution.xml`). **Modern Copilot-triggered cloud flows** are documented in the **YAML** layout (`solutions/*/solution.yml`, `modernflows/`). Prefer YAML unpack / `pac solution clone` for this demo — **do not treat bare default XML unpack/pack as sufficient** until you verify flow round-trip. Details: [`scripts/pac-notes.md`](./scripts/pac-notes.md).
-
-### Zip naming
-Export downloads often include the **publisher prefix**, e.g. `PortfolioDemo_FinanceDashboardAccessAgent.zip`. Use the real filename (or rename deliberately):
-
-```bash
-pac solution unpack --zipfile ./<exported-solution>.zip --folder ./solution
-```
-
-On refresh unpacks after removing components, add `--allowDelete` so stale files are not left in git (see pac notes).
-
-### Pack / import — hard guard
-**Only pack after a real export has been unpacked** into `./solution` (manifest present: `Other/Solution.xml` and/or `solutions/*/solution.yml`). Packing the current notes-only placeholder **is expected to fail**.
-
-```bash
-# After a real unpack only:
-pac solution pack --folder ./solution --zipfile ./FinanceDashboardAccessAgent-packed.zip
-```
-
-Import the packed zip via **Solutions → Import**, then complete the [post-import checklist](./docs/export-import.md#post-import-checklist) (rebind connections, rewire channels, approve/reject smoke).
-
-### Export / import gotchas (summary)
-Full detail: [`docs/export-import.md`](./docs/export-import.md).
-
-- Use **Add required objects** when adding the agent to the solution.
-- Channels, icon, some IDs, and topic comments may **not** transfer — configure after import.
-- Topic names must not contain `.` or export can fail.
+- Unpacked source target: [`solution/`](./solution/) (placeholder until first export).
+- Prefer **YAML / `modernflows`** unpack for modern Copilot-triggered cloud flows — do not treat bare default XML unpack/pack as sufficient until you verify round-trip ([`scripts/pac-notes.md`](./scripts/pac-notes.md)).
+- Export zips often include a **publisher prefix** (e.g. `PortfolioDemo_FinanceDashboardAccessAgent.zip`); pass the real filename to `--zipfile`.
+- On refresh unpacks, use `--allowDelete` so stale files are not left in git.
 - Review `git status` / unpack diff before commit (secrets can hide inside XML/JSON).
 
-## Smoke checklist (pre- and post-export)
-Pre-activation (this branch):
+## Smoke checklist
 
 ```bash
 bash ./scripts/check-solution-manifest.sh
-# → OK placeholder; reminds you not to pack yet
+# → OK placeholder until a real manifest exists; reminds you not to pack yet
 ```
 
-After first unpack (manual — needs a real env + zip):
-
-1. Manifest script still passes (now finds `Other/Solution.xml` or `solutions/*/solution.yml`).
-2. `pac solution pack` succeeds.
-3. Import into a **clean** developer environment; rebind connections.
-4. Confirm flow + agent: approve path **and** reject path.
+After first unpack: pack succeeds → import clean env → rebind → approve + reject smoke.
 
 CI runs the manifest script on push/PR (`.github/workflows/smoke.yml`). There is no live `pac` pack in CI until a real solution is committed.
 
-## Build order (after free plan activation)
-1. Create / confirm developer environment.
-2. Build flow `Request Finance Dashboard Access`.
-3. Build agent `Finance Dashboard Access Agent` and call the flow from a topic.
-4. End-to-end test (approve and reject).
-5. Record the 5–8 minute demo; put the URL above.
-6. Add components to unmanaged solution `FinanceDashboardAccessAgent`, use **Add required objects**, export, unpack into `./solution` (YAML/`modernflows` preferred), commit.
-7. Pack only after unpack; import smoke in a clean env; rebind connections / channels.
+## Demo video
 
-Companion project-store docs (full narrative build guide, demo script, checklist) remain the long-form source of truth for maker UI click-paths. **Import-critical caveats are mirrored in this repo** under [`docs/export-import.md`](./docs/export-import.md) so GitHub-only clones stay self-sufficient for unpack → pack → import.
+> **TODO:** Replace with the published recording URL after you film the walkthrough.
+
+`VIDEO_URL_PLACEHOLDER` — unlisted YouTube, Microsoft Stream, Loom, or similar.
 
 ## License
+
 See [LICENSE](./LICENSE).
