@@ -59,10 +59,13 @@ Suggested trigger phrases: `I need access to the finance dashboard`, `Request fi
 
 ## Build kit (paste-ready)
 
-For the first live build in Power Automate and Copilot Studio, use the paste-ready assets under [`docs/build-kit/`](./docs/build-kit/) so you are not inventing action titles, expressions, or topic YAML on the fly:
+For the first live build in Power Automate and Copilot Studio, use the paste-ready assets under [`docs/build-kit/`](./docs/build-kit/) so you are not inventing action titles, expressions, or topic YAML on the fly.
+
+**Prefer the linear runbook:** [`docs/build-kit/RUNBOOK.md`](./docs/build-kit/RUNBOOK.md) (Parts A–G, one action per step, copy-paste blocks). Topic-split files remain for reference:
 
 | Doc | Use |
 | --- | --- |
+| [`docs/build-kit/RUNBOOK.md`](./docs/build-kit/RUNBOOK.md) | **Start-to-finish Windows runbook** |
 | [`docs/build-kit/flow-build-sheet.md`](./docs/build-kit/flow-build-sheet.md) | Flow trigger inputs, action order/titles, expressions |
 | [`docs/build-kit/sharepoint-list-setup.md`](./docs/build-kit/sharepoint-list-setup.md) | `FinanceDashboardAccessLog` schema, PnP, Option C |
 | [`docs/build-kit/copilot-topic.yaml`](./docs/build-kit/copilot-topic.yaml) | Topic YAML + click-by-click + agent instructions |

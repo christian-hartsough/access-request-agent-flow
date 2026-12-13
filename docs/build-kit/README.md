@@ -2,8 +2,11 @@
 
 Removes thinking/typing from the manual Power Automate + Copilot Studio build. Follow in order with the locked names in the root README.
 
+**Start here on Windows:** [`RUNBOOK.md`](./RUNBOOK.md) — one linear Part A→G runbook (accounts → SharePoint → flow → agent → tests → OBS → pac/commit). Prefer that file so you never jump between docs. The files below are the same content split by topic.
+
 | File | Purpose |
 | --- | --- |
+| [`RUNBOOK.md`](./RUNBOOK.md) | **Linear start-to-finish runbook (use this)** |
 | [`flow-build-sheet.md`](./flow-build-sheet.md) | Trigger inputs, action titles, expressions, approve/reject branches |
 | [`sharepoint-list-setup.md`](./sharepoint-list-setup.md) | List schema, PnP script, click path, Option C skip |
 | [`create-finance-dashboard-access-log.ps1`](./create-finance-dashboard-access-log.ps1) | Runnable PnP list create script |
