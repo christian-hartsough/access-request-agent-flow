@@ -57,6 +57,19 @@ Suggested trigger phrases: `I need access to the finance dashboard`, `Request fi
 4. Power Platform CLI (`pac`) for pack / unpack ([install](https://learn.microsoft.com/power-platform/developer/cli/introduction)).
 5. Permissions to create approvals, post to the Teams channel, and (optional) write to SharePoint or Dataverse for the simulated grant.
 
+## Build kit (paste-ready)
+
+For the first live build in Power Automate and Copilot Studio, use the paste-ready assets under [`docs/build-kit/`](./docs/build-kit/) so you are not inventing action titles, expressions, or topic YAML on the fly:
+
+| Doc | Use |
+| --- | --- |
+| [`docs/build-kit/flow-build-sheet.md`](./docs/build-kit/flow-build-sheet.md) | Flow trigger inputs, action order/titles, expressions |
+| [`docs/build-kit/sharepoint-list-setup.md`](./docs/build-kit/sharepoint-list-setup.md) | `FinanceDashboardAccessLog` schema, PnP, Option C |
+| [`docs/build-kit/copilot-topic.yaml`](./docs/build-kit/copilot-topic.yaml) | Topic YAML + click-by-click + agent instructions |
+| [`docs/build-kit/test-script.md`](./docs/build-kit/test-script.md) | Approve/reject test inputs and troubleshooting |
+| [`docs/build-kit/recording-kit.md`](./docs/build-kit/recording-kit.md) | Teleprompter, window layout, 2-minute cut |
+| [`docs/build-kit/post-build.md`](./docs/build-kit/post-build.md) | `pac` export/unpack/pack + README video checklist |
+
 ## How to import and run
 
 Until a real solution export is committed under [`solution/`](./solution/), that folder is notes-only. You build once in a developer environment, export, unpack here, then pack/import elsewhere.
@@ -64,11 +77,11 @@ Until a real solution export is committed under [`solution/`](./solution/), that
 ### A. First build (no zip in repo yet)
 
 1. Create / confirm a developer environment.
-2. Build flow `Request Finance Dashboard Access` (approval → simulate grant → Teams post → return outcome).
-3. Build agent `Finance Dashboard Access Agent`; call the flow from a topic.
-4. End-to-end test: **approve** path and **reject** path.
+2. Build flow `Request Finance Dashboard Access` using [`docs/build-kit/flow-build-sheet.md`](./docs/build-kit/flow-build-sheet.md) (approval → simulate grant → Teams post → return outcome).
+3. Build agent `Finance Dashboard Access Agent` using [`docs/build-kit/copilot-topic.yaml`](./docs/build-kit/copilot-topic.yaml); call the flow from a topic.
+4. End-to-end test with [`docs/build-kit/test-script.md`](./docs/build-kit/test-script.md): **approve** path and **reject** path.
 5. Add components to unmanaged solution `FinanceDashboardAccessAgent`, use **Add required objects**, export unmanaged.
-6. Unpack into `./solution` (prefer YAML / `modernflows` — see [`scripts/pac-notes.md`](./scripts/pac-notes.md)), review the diff, commit.
+6. Unpack into `./solution` (prefer YAML / `modernflows` — see [`scripts/pac-notes.md`](./scripts/pac-notes.md) and [`docs/build-kit/post-build.md`](./docs/build-kit/post-build.md)), review the diff, commit.
 
 Full import gotchas: [`docs/export-import.md`](./docs/export-import.md).
 
@@ -123,7 +136,7 @@ CI runs the manifest script on push/PR (`.github/workflows/smoke.yml`). There is
 
 ## Demo video
 
-> **TODO:** Replace with the published recording URL after you film the walkthrough.
+> **TODO:** Replace with the published recording URL after you film the walkthrough. Use [`docs/build-kit/recording-kit.md`](./docs/build-kit/recording-kit.md), then the README checklist in [`docs/build-kit/post-build.md`](./docs/build-kit/post-build.md).
 
 `VIDEO_URL_PLACEHOLDER` — unlisted YouTube, Microsoft Stream, Loom, or similar.
 

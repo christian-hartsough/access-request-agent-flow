@@ -1,0 +1,167 @@
+# =============================================================================
+# Copilot Studio — topic RequestFinanceDashboardAccess
+# Paste into: Topics → New topic → From blank → More → Open code editor
+# Then: replace FLOW_ID_PLACEHOLDER after the flow is created and linked.
+#
+# VERIFY IN EDITOR (schema evolves; paste may be rewritten by Studio):
+# - SendMessage vs SendActivity (Learn examples use SendMessage; samples often
+#   rewrite to SendActivity / activity:)
+# - InvokeFlowAction input.binding keys: may be UserEmail/Justification/Timeframe
+#   OR auto text / text_1 / text_2 in creation order — trust what the canvas
+#   shows after you pick the flow from the UI once
+# - flowId must be the GUID of "Request Finance Dashboard Access" in THIS env
+# - System.User.Email may be blank if the test pane / channel has no signed-in
+#   user identity — use the click-by-click fallback Question for UserEmail
+# - Output binding key ResultMessage must match the flow Respond output name
+# - Designing complex topics entirely in the code editor is not fully supported
+#   (Microsoft Learn) — if paste fails validation, use the click-by-click section
+# =============================================================================
+
+kind: AdaptiveDialog
+modelDescription: Collects justification and timeframe for a finance dashboard access request, calls the Power Automate approval flow, and replies with the outcome.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: RequestFinanceDashboardAccess
+    triggerQueries:
+      - I need access to the finance dashboard
+      - Request finance dashboard access
+      - finance dashboard access
+      - get finance dashboard access
+      - approve me for the finance dashboard
+
+  actions:
+    - kind: SendMessage
+      id: ackRequest
+      message: I can help with a finance dashboard access request. I will collect a short justification and timeframe, then start an approval.
+
+    - kind: Question
+      id: askJustification
+      alwaysPrompt: false
+      variable: init:Topic.Justification
+      prompt: What is the justification for access? One sentence is enough.
+      entity: StringPrebuiltEntity
+
+    - kind: Question
+      id: askTimeframe
+      alwaysPrompt: false
+      variable: init:Topic.Timeframe
+      prompt: What timeframe do you need access for? For example, Next 5 business days.
+      entity: StringPrebuiltEntity
+
+    - kind: SendMessage
+      id: startingApproval
+      message: Thanks. I am starting the approval now. This may take a moment while a manager responds.
+
+    # VERIFY IN EDITOR: After adding the flow from the canvas once, re-open the
+    # code editor and copy the binding keys Studio generated if they differ.
+    - kind: InvokeFlowAction
+      id: callRequestFinanceDashboardAccess
+      input:
+        binding:
+          UserEmail: =System.User.Email
+          Justification: =Topic.Justification
+          Timeframe: =Topic.Timeframe
+      output:
+        binding:
+          ResultMessage: Topic.ResultMessage
+      flowId: FLOW_ID_PLACEHOLDER
+
+    - kind: SendMessage
+      id: replyWithResult
+      message: "{Topic.ResultMessage}"
+
+inputType: {}
+outputType: {}
+
+# =============================================================================
+# ALTERNATE binding shape often emitted by Studio for three Text flow inputs
+# (creation order: UserEmail, Justification, Timeframe). VERIFY IN EDITOR.
+#
+#     input:
+#       binding:
+#         text: =System.User.Email
+#         text_1: =Topic.Justification
+#         text_2: =Topic.Timeframe
+#     output:
+#       binding:
+#         resultmessage: Topic.ResultMessage
+#
+# If System.User.Email is blank in Test, insert a Question before the flow call:
+#
+#     - kind: Question
+#       id: askUserEmail
+#       alwaysPrompt: false
+#       variable: init:Topic.UserEmail
+#       prompt: What email should we use for this request?
+#       entity: StringPrebuiltEntity
+#
+#     and bind UserEmail / text to =Topic.UserEmail
+# =============================================================================
+
+# =============================================================================
+# CLICK-BY-CLICK FALLBACK (if YAML paste fails validation)
+# =============================================================================
+#
+# 1. Copilot Studio → same developer environment as the flow.
+# 2. Create agent (if needed):
+#      Name: Finance Dashboard Access Agent
+# 3. Topics → + Add a topic → From blank.
+# 4. Topic name: RequestFinanceDashboardAccess
+#      (No periods in the name — export will fail if a topic name contains ".")
+# 5. Trigger phrases (one per line):
+#      I need access to the finance dashboard
+#      Request finance dashboard access
+#      finance dashboard access
+#      get finance dashboard access
+#      approve me for the finance dashboard
+# 6. Add Message node — paste:
+#      I can help with a finance dashboard access request. I will collect a short justification and timeframe, then start an approval.
+# 7. Add Question node:
+#      Prompt: What is the justification for access? One sentence is enough.
+#      Identify: User's entire response (or Text / String)
+#      Save response as: Justification (Topic.Justification)
+# 8. Add Question node:
+#      Prompt: What timeframe do you need access for? For example, Next 5 business days.
+#      Identify: User's entire response
+#      Save response as: Timeframe (Topic.Timeframe)
+# 9. Optional Message: Thanks. I am starting the approval now. This may take a moment while a manager responds.
+# 10. Add node → Call an action / Call a tool → select flow
+#       Request Finance Dashboard Access
+#     Map inputs:
+#       UserEmail     → System → User → Email  (or ask Question if empty)
+#       Justification → Topic.Justification
+#       Timeframe     → Topic.Timeframe
+# 11. Add Message node after the action:
+#       Insert variable → ResultMessage (from the flow)
+#       Or type: {Topic.ResultMessage} / use the variable picker
+# 12. Save → Test pane → Publish when ready.
+#
+# =============================================================================
+# AGENT DESCRIPTION / INSTRUCTIONS — paste into agent Settings / Details
+# =============================================================================
+#
+# Display name:
+#   Finance Dashboard Access Agent
+#
+# Description (short):
+#   Collects finance dashboard access requests, runs a Power Automate
+#   approve/reject workflow, simulates granting access on approval, posts a
+#   Teams summary, and replies with the outcome.
+#
+# Instructions / system guidance (paste; adjust tone if your studio field differs):
+#   You help users request temporary access to the finance dashboard.
+#   When a user asks for finance dashboard access, use the
+#   RequestFinanceDashboardAccess topic.
+#   Collect a brief justification and a timeframe before starting approval.
+#   Do not invent approval outcomes. After the flow returns, reply with the
+#   exact result string from the flow.
+#   Do not ask for passwords, secrets, or production account credentials.
+#   Keep answers concise and professional.
+#
+# Topic modelDescription (generative orchestration — already in YAML above):
+#   Collects justification and timeframe for a finance dashboard access
+#   request, calls the Power Automate approval flow, and replies with the
+#   outcome.
+# =============================================================================
